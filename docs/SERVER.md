@@ -12,4 +12,11 @@ channel stores its selected view module and process-local view socket in
 transport assigns; neither private state nor trusted context is included in
 join replies, snapshots, or event replies.
 
+`Phoenix.LiveAngular.Registry.new/2` accepts a `:limits` keyword with
+`max_payload_bytes` (default 64,000), `max_public_state_bytes` (default
+256,000), and `max_events_per_second` (default 60). The runtime rejects values
+above its hard safety ceilings, applies the payload and public-state bounds to
+joins/events/snapshots, and returns `rate_limited`, `payload_too_large`, or
+`state_too_large` without exposing callback details.
+
 Test with ExUnit and Phoenix.ChannelTest in a minimal host fixture. No DB needed for counter demo. Validate JSON encoding using configured serializer; reject non-JSON values, ambiguous keys and oversized payloads. Runtime should never send raw exception reasons to clients.

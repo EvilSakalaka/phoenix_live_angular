@@ -3,22 +3,28 @@ defmodule Phoenix.LiveAngular.Registry do
   Host-configured allowlist of public view keys to view modules.
   """
 
-  alias Phoenix.LiveAngular.{Authorization, Context, Protocol, Socket}
+  alias Phoenix.LiveAngular.{Authorization, Context, Limits, Protocol, Socket}
 
-  @enforce_keys [:views, :authorization]
-  defstruct [:views, :authorization]
+  @enforce_keys [:views, :authorization, :limits]
+  defstruct [:views, :authorization, :limits]
 
-  @type t :: %__MODULE__{views: %{String.t() => module()}, authorization: module()}
+  @type t :: %__MODULE__{
+          views: %{String.t() => module()},
+          authorization: module(),
+          limits: Limits.t()
+        }
 
   @spec new(map(), keyword()) :: {:ok, t()} | {:error, atom()}
   def new(views, opts \\ [])
 
   def new(views, opts) when is_map(views) do
     authorization = Keyword.get(opts, :authorization, Authorization.DenyAll)
+    configured_limits = Keyword.get(opts, :limits, [])
 
     with :ok <- validate_authorization(authorization),
+         {:ok, limits} <- Limits.new(configured_limits),
          {:ok, validated_views} <- validate_views(views) do
-      {:ok, %__MODULE__{views: validated_views, authorization: authorization}}
+      {:ok, %__MODULE__{views: validated_views, authorization: authorization, limits: limits}}
     end
   end
 

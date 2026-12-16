@@ -40,6 +40,18 @@ defmodule Phoenix.LiveAngular.Protocol do
 
   def validate_event(_), do: {:error, :invalid_event}
 
+  @spec validate_resync(term()) :: {:ok, %{epoch: String.t() | nil}} | {:error, atom()}
+  def validate_resync(%{} = payload) when map_size(payload) == 0, do: {:ok, %{epoch: nil}}
+
+  def validate_resync(%{"epoch" => epoch}) when is_binary(epoch) do
+    case validate_identifier(epoch, 128, :invalid_epoch) do
+      :ok -> {:ok, %{epoch: epoch}}
+      {:error, _} = error -> error
+    end
+  end
+
+  def validate_resync(_), do: {:error, :invalid_resync}
+
   @spec validate_topic(term()) ::
           {:ok, %{view_key: String.t(), instance_id: String.t()}} | {:error, atom()}
   def validate_topic(topic) when is_binary(topic) and byte_size(topic) <= @max_topic_length do
