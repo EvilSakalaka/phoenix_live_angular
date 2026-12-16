@@ -1,4 +1,4 @@
-import { Inject, Injectable, InjectionToken, OnDestroy, Provider, makeEnvironmentProviders } from '@angular/core';
+import { Inject, Injectable, InjectionToken, OnDestroy, Provider, inject, makeEnvironmentProviders } from '@angular/core';
 import { Socket } from 'phoenix';
 
 export type LiveAngularParams = Record<string, unknown>;
@@ -111,7 +111,10 @@ export class LiveAngularConnectionManager implements OnDestroy {
 export function provideLiveAngular(config: LiveAngularConfig): ReturnType<typeof makeEnvironmentProviders> {
   const providers: Provider[] = [
     { provide: LIVE_ANGULAR_CONFIG, useValue: config },
-    LiveAngularConnectionManager,
+    {
+      provide: LiveAngularConnectionManager,
+      useFactory: () => new LiveAngularConnectionManager(inject(LIVE_ANGULAR_CONFIG)),
+    },
   ];
   return makeEnvironmentProviders(providers);
 }
