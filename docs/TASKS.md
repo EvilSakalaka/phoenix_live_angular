@@ -1,8 +1,8 @@
 # Implementation backlog
 All tasks unverified; inspect existing work first. Complete in order unless dependencies require otherwise.
 
-- [ ] A0 Audit scaffold, versions, git status, baseline checks; record failures.
-- [ ] S1 View Socket, State helpers, behaviour and unit tests.
+- [x] A0 Audit scaffold, versions, git status, baseline checks; record failures.
+- [x] S1 View Socket, State helpers, behaviour and unit tests.
 - [ ] S2 Registry, trusted host context, explicit authorization contract and protocol validation.
 - [ ] S3 Generic Channel join/mount/event/reply/snapshot; test isolation and private exclusion.
 - [ ] S4 handle_info, PubSub, leave/crash, resync and limits; channel tests.
@@ -13,5 +13,16 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
 - [ ] D3 Static production hosting and dev proxy; document exact commands.
 - [ ] T1 Real browser integration and security acceptance tests from TESTING.md.
 - [ ] R1 Verify all checks, document versions, remaining limitations and release readiness. No publication.
+
+## Verified progress
+
+- 2026-12-16: A0 and S1 verified. Server `mix.bat format --check-formatted`,
+  `mix.bat compile --warnings-as-errors`, and `mix.bat test` pass (5 tests).
+  The playground `mix.bat deps.get` and `mix.bat test` pass (2 tests). Angular
+  `npm.cmd ci`, `npx.cmd ng build live-angular`, and `npm.cmd test -- --watch=false`
+  pass (1 test file, 1 test). Initial PowerShell `mix`/`npm` shim execution was
+  blocked by execution policy; checks were rerun with direct shims and local
+  temp/cache paths. `npm ci` reports 16 audit findings (15 moderate, 1 high);
+  no dependency upgrade was made.
 
 For each task: inspect, implement, test, report. Mark complete only with evidence. Stop and ask on architectural conflicts.

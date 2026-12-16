@@ -1,8 +1,10 @@
 defmodule Phoenix.LiveAngularTest do
   use ExUnit.Case
-  doctest Phoenix.LiveAngular
 
-  test "greets the world" do
-    assert Phoenix.LiveAngular.hello() == :world
+  test "provides the view state helpers" do
+    socket = %Phoenix.LiveAngular.Socket{}
+    socket = Phoenix.LiveAngular.assign(socket, :count, 0)
+
+    assert {:ok, %{"count" => 0}} = Phoenix.LiveAngular.public_state(socket)
   end
 end
