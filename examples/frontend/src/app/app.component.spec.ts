@@ -60,7 +60,7 @@ describe('AppComponent', () => {
       providers: [
         provideRouter([]),
         { provide: LIVE_ANGULAR_CONFIG, useValue: config },
-        LiveAngularConnectionManager,
+        { provide: LiveAngularConnectionManager, useFactory: () => new LiveAngularConnectionManager(config) },
       ],
     });
     const fixture = TestBed.createComponent(AppComponent);

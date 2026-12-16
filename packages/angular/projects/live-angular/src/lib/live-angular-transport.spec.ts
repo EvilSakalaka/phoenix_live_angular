@@ -30,7 +30,7 @@ describe('LiveAngularConnectionManager', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: LIVE_ANGULAR_CONFIG, useValue: config },
-        LiveAngularConnectionManager,
+        { provide: LiveAngularConnectionManager, useFactory: () => new LiveAngularConnectionManager(config) },
       ],
     });
     const manager = TestBed.inject(LiveAngularConnectionManager);
@@ -71,7 +71,7 @@ describe('LiveAngularConnectionManager', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: LIVE_ANGULAR_CONFIG, useValue: config },
-        LiveAngularConnectionManager,
+        { provide: LiveAngularConnectionManager, useFactory: () => new LiveAngularConnectionManager(config) },
       ],
     });
 

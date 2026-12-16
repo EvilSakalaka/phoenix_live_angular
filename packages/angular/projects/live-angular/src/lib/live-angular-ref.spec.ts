@@ -100,7 +100,7 @@ describe('LiveAngularRef', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: LIVE_ANGULAR_CONFIG, useValue: config },
-        LiveAngularConnectionManager,
+        { provide: LiveAngularConnectionManager, useFactory: () => new LiveAngularConnectionManager(config) },
       ],
     });
     ref = new LiveAngularRef(TestBed.inject(LiveAngularConnectionManager), 'counter');

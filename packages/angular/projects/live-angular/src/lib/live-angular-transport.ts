@@ -1,4 +1,4 @@
-import { Inject, Injectable, InjectionToken, OnDestroy, Provider, inject, makeEnvironmentProviders } from '@angular/core';
+import { DestroyRef, InjectionToken, Provider, inject, makeEnvironmentProviders } from '@angular/core';
 import { Socket } from 'phoenix';
 
 export type LiveAngularParams = Record<string, unknown>;
@@ -77,11 +77,10 @@ export interface LiveAngularViewChannel {
   readonly channel: LiveAngularChannel;
 }
 
-@Injectable()
-export class LiveAngularConnectionManager implements OnDestroy {
+export class LiveAngularConnectionManager {
   private readonly socket: LiveAngularSocket;
 
-  constructor(@Inject(LIVE_ANGULAR_CONFIG) config: LiveAngularConfig) {
+  constructor(config: LiveAngularConfig) {
     const factory = config.socketFactory ?? defaultSocketFactory;
     // Resolve Angular-backed parameter factories while this service is being
     // constructed inside an injection context. Phoenix may evaluate socket
@@ -89,8 +88,6 @@ export class LiveAngularConnectionManager implements OnDestroy {
     const params = typeof config.params === 'function' ? config.params() : config.params;
     this.socket = factory(config.endpoint, { params });
   }
-
-  ngOnDestroy(): void { this.close(); }
 
   connect(): void {
     this.socket.connect();
@@ -113,7 +110,11 @@ export function provideLiveAngular(config: LiveAngularConfig): ReturnType<typeof
     { provide: LIVE_ANGULAR_CONFIG, useValue: config },
     {
       provide: LiveAngularConnectionManager,
-      useFactory: () => new LiveAngularConnectionManager(inject(LIVE_ANGULAR_CONFIG)),
+      useFactory: () => {
+        const manager = new LiveAngularConnectionManager(inject(LIVE_ANGULAR_CONFIG));
+        inject(DestroyRef).onDestroy(() => manager.close());
+        return manager;
+      },
     },
   ];
   return makeEnvironmentProviders(providers);
