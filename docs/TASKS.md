@@ -3,7 +3,7 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
 
 - [x] A0 Audit scaffold, versions, git status, baseline checks; record failures.
 - [x] S1 View Socket, State helpers, behaviour and unit tests.
-- [ ] S2 Registry, trusted host context, explicit authorization contract and protocol validation.
+- [x] S2 Registry, trusted host context, explicit authorization contract and protocol validation.
 - [ ] S3 Generic Channel join/mount/event/reply/snapshot; test isolation and private exclusion.
 - [ ] S4 handle_info, PubSub, leave/crash, resync and limits; channel tests.
 - [ ] C1 Angular package metadata, shared Phoenix connection manager, unique topics.
@@ -24,5 +24,11 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
   blocked by execution policy; checks were rerun with direct shims and local
   temp/cache paths. `npm ci` reports 16 audit findings (15 moderate, 1 high);
   no dependency upgrade was made.
+- 2026-12-16: S2 verified. Server `mix.bat format --check-formatted`,
+  `mix.bat compile --warnings-as-errors`, and `mix.bat test` pass (9 tests).
+  The registry is allowlist-only, authorization defaults to deny-all, trusted
+  context is private, and protocol v1 join/event/topic validation rejects
+  unsupported versions, unsafe keys, malformed identifiers, and invalid JSON
+  values.
 
 For each task: inspect, implement, test, report. Mark complete only with evidence. Stop and ask on architectural conflicts.
