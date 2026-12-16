@@ -1,4 +1,4 @@
-import { DestroyRef, InjectionToken, Provider, inject, makeEnvironmentProviders } from '@angular/core';
+import { InjectionToken, Provider, makeEnvironmentProviders } from '@angular/core';
 import { Socket } from 'phoenix';
 
 export type LiveAngularParams = Record<string, unknown>;
@@ -110,11 +110,8 @@ export function provideLiveAngular(config: LiveAngularConfig): ReturnType<typeof
     { provide: LIVE_ANGULAR_CONFIG, useValue: config },
     {
       provide: LiveAngularConnectionManager,
-      useFactory: () => {
-        const manager = new LiveAngularConnectionManager(inject(LIVE_ANGULAR_CONFIG));
-        inject(DestroyRef).onDestroy(() => manager.close());
-        return manager;
-      },
+      useFactory: (resolvedConfig: LiveAngularConfig) => new LiveAngularConnectionManager(resolvedConfig),
+      deps: [LIVE_ANGULAR_CONFIG],
     },
   ];
   return makeEnvironmentProviders(providers);

@@ -6,6 +6,7 @@ import {
   LiveAngularConnectionManager,
   LiveAngularConfig,
   LiveAngularPush,
+  provideLiveAngular,
 } from '@live-angular/core';
 import { AppComponent } from './app.component';
 
@@ -65,5 +66,22 @@ describe('AppComponent', () => {
     });
     const fixture = TestBed.createComponent(AppComponent);
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('resolves the manager from the production provider configuration', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideLiveAngular({
+          endpoint: '/live-angular',
+          socketFactory: () => ({
+            connect: () => undefined,
+            disconnect: () => undefined,
+            channel: () => new FakeChannel(),
+          }),
+        }),
+      ],
+    });
+
+    expect(TestBed.inject(LiveAngularConnectionManager)).toBeInstanceOf(LiveAngularConnectionManager);
   });
 });
