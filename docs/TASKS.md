@@ -6,7 +6,7 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
 - [x] S2 Registry, trusted host context, explicit authorization contract and protocol validation.
 - [x] S3 Generic Channel join/mount/event/reply/snapshot; test isolation and private exclusion.
 - [x] S4 handle_info, PubSub, leave/crash, resync and limits; channel tests.
-- [ ] C1 Angular package metadata, shared Phoenix connection manager, unique topics.
+- [x] C1 Angular package metadata, shared Phoenix connection manager, unique topics.
 - [ ] C2 Ref API, Signals, event promises, DestroyRef, status and reconnect handling; unit tests.
 - [ ] D1 Phoenix playground counter with authenticated demo socket and local library dependency.
 - [ ] D2 Angular demo in existing workspace or existing frontend; consume local built library without publishing.

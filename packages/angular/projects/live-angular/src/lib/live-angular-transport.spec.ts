@@ -1,0 +1,51 @@
+import {
+  LIVE_ANGULAR_CONFIG,
+  LiveAngularChannel,
+  LiveAngularConnectionManager,
+  LiveAngularConfig,
+  liveAngularTopic,
+} from './live-angular-transport';
+import { TestBed } from '@angular/core/testing';
+
+describe('LiveAngularConnectionManager', () => {
+  it('creates one socket and unique protocol topics for view channels', () => {
+    const channels: LiveAngularChannel[] = [];
+    let socketCount = 0;
+    const config: LiveAngularConfig = {
+      endpoint: '/socket',
+      socketFactory: () => {
+        socketCount += 1;
+        return {
+          connect: () => undefined,
+          disconnect: () => undefined,
+          channel: (topic, params) => {
+            const channel = { topic, params } as unknown as LiveAngularChannel;
+            channels.push(channel);
+            return channel;
+          },
+        };
+      },
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LIVE_ANGULAR_CONFIG, useValue: config },
+        LiveAngularConnectionManager,
+      ],
+    });
+    const manager = TestBed.inject(LiveAngularConnectionManager);
+    const first = manager.createViewChannel('counter', { user: 'one' });
+    const second = manager.createViewChannel('counter', { user: 'two' });
+
+    expect(socketCount).toBe(1);
+    expect(first.topic).toMatch(/^la:counter:/);
+    expect(second.topic).toMatch(/^la:counter:/);
+    expect(first.topic).not.toBe(second.topic);
+    expect(channels).toHaveLength(2);
+  });
+
+  it('validates topic parts', () => {
+    expect(() => liveAngularTopic('counter:unsafe', 'instance')).toThrow();
+    expect(liveAngularTopic('counter', 'instance')).toBe('la:counter:instance');
+  });
+});

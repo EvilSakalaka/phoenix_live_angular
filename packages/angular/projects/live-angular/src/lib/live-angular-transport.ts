@@ -1,0 +1,107 @@
+import { Injectable, InjectionToken, Provider, inject, makeEnvironmentProviders } from '@angular/core';
+import { Socket } from 'phoenix';
+
+export type LiveAngularParams = Record<string, unknown>;
+
+export interface LiveAngularConfig {
+  readonly endpoint: string;
+  readonly params?: LiveAngularParams | (() => LiveAngularParams);
+  readonly socketFactory?: LiveAngularSocketFactory;
+}
+
+export interface LiveAngularPush {
+  receive(status: 'ok' | 'error' | 'timeout', callback: (response?: unknown) => void): LiveAngularPush;
+}
+
+export interface LiveAngularChannel {
+  readonly topic: string;
+  join(timeout?: number): LiveAngularPush;
+  leave(timeout?: number): LiveAngularPush;
+  on(event: string, callback: (response?: unknown) => void): number;
+  off(event: string, ref?: number): void;
+  push(event: string, payload: LiveAngularParams, timeout?: number): LiveAngularPush;
+}
+
+export interface LiveAngularSocket {
+  connect(): void;
+  disconnect(callback?: () => void, code?: number, reason?: string): void;
+  channel(topic: string, params?: LiveAngularParams): LiveAngularChannel;
+}
+
+export type LiveAngularSocketFactory = (
+  endpoint: string,
+  options: { params?: LiveAngularParams | (() => LiveAngularParams) },
+) => LiveAngularSocket;
+
+export const LIVE_ANGULAR_CONFIG = new InjectionToken<LiveAngularConfig>('LIVE_ANGULAR_CONFIG');
+
+let fallbackInstanceSequence = 0;
+
+function defaultSocketFactory(endpoint: string, options: { params?: LiveAngularParams | (() => LiveAngularParams) }): LiveAngularSocket {
+  return new Socket(endpoint, options);
+}
+
+function isValidTopicPart(value: string): boolean {
+  return value.length > 0 && value.length <= 128 && /^[A-Za-z0-9._~-]+$/.test(value);
+}
+
+export function createLiveAngularInstanceId(): string {
+  if (globalThis.crypto?.randomUUID) {
+    return globalThis.crypto.randomUUID();
+  }
+
+  fallbackInstanceSequence += 1;
+  return `instance-${Date.now().toString(36)}-${fallbackInstanceSequence.toString(36)}`;
+}
+
+export function liveAngularTopic(viewKey: string, instanceId: string): string {
+  if (!isValidTopicPart(viewKey)) {
+    throw new Error('Invalid LiveAngular view key');
+  }
+  if (!isValidTopicPart(instanceId)) {
+    throw new Error('Invalid LiveAngular instance id');
+  }
+
+  return `la:${viewKey}:${instanceId}`;
+}
+
+export interface LiveAngularViewChannel {
+  readonly instanceId: string;
+  readonly topic: string;
+  readonly channel: LiveAngularChannel;
+}
+
+@Injectable()
+export class LiveAngularConnectionManager {
+  private readonly socket: LiveAngularSocket;
+
+  private readonly config = inject(LIVE_ANGULAR_CONFIG);
+
+  constructor() {
+    const factory = this.config.socketFactory ?? defaultSocketFactory;
+    this.socket = factory(this.config.endpoint, { params: this.config.params });
+  }
+
+  connect(): void {
+    this.socket.connect();
+  }
+
+  createViewChannel(viewKey: string, params: LiveAngularParams = {}): LiveAngularViewChannel {
+    const instanceId = createLiveAngularInstanceId();
+    const topic = liveAngularTopic(viewKey, instanceId);
+    const channel = this.socket.channel(topic, { protocol: 1, params });
+    return { instanceId, topic, channel };
+  }
+
+  close(): void {
+    this.socket.disconnect();
+  }
+}
+
+export function provideLiveAngular(config: LiveAngularConfig): ReturnType<typeof makeEnvironmentProviders> {
+  const providers: Provider[] = [
+    { provide: LIVE_ANGULAR_CONFIG, useValue: config },
+    LiveAngularConnectionManager,
+  ];
+  return makeEnvironmentProviders(providers);
+}
