@@ -59,6 +59,18 @@ function New-DemoWebSocket {
     $socket
 }
 
+function Invoke-JsonPost {
+    param([string]$Path, [string]$Body, [string]$CsrfToken)
+
+    $request = [System.Net.Http.HttpRequestMessage]::new(
+        [System.Net.Http.HttpMethod]::Post,
+        [Uri]"$($baseUrl.AbsoluteUri.TrimEnd('/'))$Path"
+    )
+    $request.Headers.Add("x-csrf-token", $CsrfToken)
+    $request.Content = [System.Net.Http.StringContent]::new($Body, [Text.Encoding]::UTF8, "application/json")
+    $http.SendAsync($request).GetAwaiter().GetResult()
+}
+
 $cookieContainer = [System.Net.CookieContainer]::new()
 $handler = [System.Net.Http.HttpClientHandler]::new()
 $handler.CookieContainer = $cookieContainer
@@ -66,20 +78,32 @@ $handler.UseCookies = $true
 $http = [System.Net.Http.HttpClient]::new($handler)
 
 try {
-    $sessionUri = [Uri]"$($baseUrl.AbsoluteUri.TrimEnd('/'))/demo/session"
-    $sessionResponse = $http.GetAsync($sessionUri).GetAwaiter().GetResult()
+    $csrfUri = [Uri]"$($baseUrl.AbsoluteUri.TrimEnd('/'))/api/auth/csrf"
+    $sessionResponse = $http.GetAsync($csrfUri).GetAwaiter().GetResult()
     if (-not $sessionResponse.IsSuccessStatusCode) {
-        throw "Demo session bootstrap failed with HTTP $([int]$sessionResponse.StatusCode)."
+        throw "CSRF bootstrap failed with HTTP $([int]$sessionResponse.StatusCode)."
     }
 
     $sessionBody = $sessionResponse.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json
     if ([string]::IsNullOrWhiteSpace($sessionBody.csrf_token)) {
-        throw "Demo session did not return a CSRF token."
+        throw "CSRF endpoint did not return a token."
     }
 
-    $sessionJson = $sessionBody | ConvertTo-Json -Compress
-    if ($sessionJson -match "demo_user_id|secret") {
-        throw "Private session data leaked through the demo session response."
+    $email = "t1-$([Guid]::NewGuid().ToString('N'))@example.com"
+    $registerBody = @{ email = $email; password = "password123" } | ConvertTo-Json -Compress
+    $registerResponse = Invoke-JsonPost -Path "/api/auth/register" -Body $registerBody -CsrfToken $sessionBody.csrf_token
+    if (-not $registerResponse.IsSuccessStatusCode) {
+        throw "Registration failed with HTTP $([int]$registerResponse.StatusCode)."
+    }
+
+    $authBody = $registerResponse.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json
+    if (-not $authBody.authenticated -or [string]::IsNullOrWhiteSpace($authBody.user.email)) {
+        throw "Registration did not authenticate the user."
+    }
+
+    $authJson = $authBody | ConvertTo-Json -Compress
+    if ($authJson -match "password_hash|secret|user_id") {
+        throw "Private account data leaked through the auth response."
     }
 
     $cookie = $cookieContainer.GetCookies($baseUrl) | ForEach-Object { "$($_.Name)=$($_.Value)" }

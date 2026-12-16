@@ -8,7 +8,8 @@
 import Config
 
 config :backend,
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  ecto_repos: [Backend.Repo]
 
 # Configure the endpoint
 config :backend, BackendWeb.Endpoint,

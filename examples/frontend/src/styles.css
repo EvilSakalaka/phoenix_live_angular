@@ -1,30 +1,25 @@
-:root {
-  color-scheme: dark;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  background: #10131a;
-  color: #f3f5f7;
-}
-
+:root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #10131a; color: #f3f5f7; }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
-
-.shell {
-  width: min(680px, calc(100% - 40px));
-  min-height: 100vh;
-  margin: 0 auto;
-  display: grid;
-  align-content: center;
-  gap: 18px;
-}
-
-.eyebrow, .label, .status { color: #92a0b3; text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; }
-h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 5rem); line-height: .95; }
-.lede { color: #b7c0cc; font-size: 1.1rem; }
-.card { display: grid; gap: 10px; padding: 32px; border: 1px solid #2b3442; border-radius: 20px; background: #171c25; }
-.count { font-size: clamp(4rem, 16vw, 9rem); line-height: .9; }
-.status { color: #7de2a8; }
-.actions { display: flex; gap: 12px; }
-button { cursor: pointer; border: 0; border-radius: 999px; padding: 13px 22px; background: #7de2a8; color: #10131a; font-weight: 700; }
-button.secondary { background: #2b3442; color: #f3f5f7; }
-button:disabled { cursor: wait; opacity: .45; }
-.error { color: #ff9a9a; }
+body { margin: 0; min-width: 320px; background: radial-gradient(circle at 85% 10%, #24354a 0, transparent 30rem), #10131a; }
+a { color: #9ce8bd; }
+.topbar { min-height: 72px; padding: 0 max(24px, calc((100% - 1120px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid #293242; background: #10131acc; backdrop-filter: blur(12px); }
+.brand { color: #f3f5f7; font-weight: 800; font-size: 1.15rem; text-decoration: none; letter-spacing: -.03em; }
+nav { display: flex; align-items: center; gap: 18px; font-size: .92rem; }
+nav a { color: #aeb8c7; text-decoration: none; } nav a:hover, nav a.active { color: #fff; }
+.identity { color: #78879b; font-size: .8rem; } .nav-cta { color: #10131a !important; background: #9ce8bd; padding: 9px 14px; border-radius: 999px; font-weight: 700; }
+.link-button { border: 0; background: none; color: #aeb8c7; cursor: pointer; font: inherit; padding: 0; }
+main { min-height: calc(100vh - 72px); } .page-width { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+.narrow { max-width: 560px; } .hero, .counter, .form-card, .content-card { padding-top: clamp(72px, 13vh, 150px); }
+.hero { min-height: 560px; } .eyebrow, .label, .status { color: #92a0b3; text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; }
+h1 { max-width: 760px; margin: 10px 0 22px; font-size: clamp(2.8rem, 8vw, 6.8rem); line-height: .92; letter-spacing: -.07em; }
+.lede { max-width: 620px; color: #b7c0cc; font-size: clamp(1.05rem, 2vw, 1.3rem); line-height: 1.55; }
+.muted { color: #9da9b9; line-height: 1.6; } .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.button { display: inline-block; cursor: pointer; border: 0; border-radius: 999px; padding: 13px 22px; background: #9ce8bd; color: #10131a; text-decoration: none; font: inherit; font-weight: 750; }
+.button.secondary { background: #2b3442; color: #f3f5f7; } .button:disabled { cursor: wait; opacity: .45; }
+.form-card, .content-card { padding-bottom: 60px; } .form-card h1, .content-card h1, .counter h1 { font-size: clamp(2.5rem, 6vw, 5rem); }
+form { display: grid; gap: 18px; margin: 28px 0; } label { display: grid; gap: 8px; color: #b7c0cc; font-size: .9rem; }
+input { width: 100%; border: 1px solid #3a4657; border-radius: 10px; padding: 13px 14px; background: #171c25; color: #f3f5f7; font: inherit; } input:focus { outline: 2px solid #9ce8bd; outline-offset: 2px; }
+.card { display: grid; gap: 10px; max-width: 680px; padding: 32px; border: 1px solid #2b3442; border-radius: 20px; background: #171c25; }
+.count { font-size: clamp(4rem, 16vw, 9rem); line-height: .9; } .status { color: #7de2a8; } .error { color: #ff9a9a; line-height: 1.5; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; } .facts span { padding: 9px 12px; border: 1px solid #334052; border-radius: 999px; color: #b7c0cc; }
+@media (max-width: 700px) { .topbar { align-items: flex-start; padding-top: 18px; padding-bottom: 18px; flex-direction: column; } nav { flex-wrap: wrap; } .hero, .counter, .form-card, .content-card { padding-top: 64px; } }

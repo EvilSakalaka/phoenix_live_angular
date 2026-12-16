@@ -7,6 +7,11 @@ config :backend, BackendWeb.Endpoint,
   secret_key_base: "HIstw5UpR/Lrn26ETL1ody7JfluSNx+gZhG4zyoKmP448XSBOsSqamtliTLSahYQ",
   server: false
 
+config :backend, Backend.Repo,
+  database: Path.expand("../backend_test.db", __DIR__),
+  pool: Ecto.Adapters.SQL.Sandbox,
+  pool_size: 5
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 

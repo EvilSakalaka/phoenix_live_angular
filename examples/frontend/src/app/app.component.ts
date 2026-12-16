@@ -1,46 +1,19 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LiveAngularRef, injectLiveAngular } from '@live-angular/core';
-
-interface CounterState {
-  readonly count: number;
-}
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './auth.service';
 
 @Component({
   selector: 'app-root',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
-    <main class="shell">
-      <p class="eyebrow">Phoenix × Angular</p>
-      <h1>Live counter</h1>
-      <p class="lede">A server-authoritative state demo over Phoenix Channels.</p>
-
-      <section class="card" aria-live="polite">
-        <span class="label">Current count</span>
-        <strong class="count">{{ count() ?? '—' }}</strong>
-        <span class="status">{{ live.status() }}</span>
-      </section>
-
-      <div class="actions">
-        <button type="button" [disabled]="!live.connected()" (click)="increment()">Increment</button>
-        <button type="button" class="secondary" [disabled]="!live.connected()" (click)="reset()">Reset</button>
-      </div>
-
-      @if (live.error(); as error) {
-        <p class="error" role="alert">{{ error.message }}</p>
-      }
-    </main>
+    <header class="topbar"><a class="brand" routerLink="/">LiveAngular</a><nav aria-label="Main navigation">
+      @if (auth.user(); as user) { <a routerLink="/counter" routerLinkActive="active">Counter</a><a routerLink="/about" routerLinkActive="active">About</a><span class="identity">{{ user.email }}</span><button class="link-button" type="button" (click)="logout()">Sign out</button> }
+      @else { <a routerLink="/login" routerLinkActive="active">Sign in</a><a class="nav-cta" routerLink="/register">Register</a> }
+    </nav></header><main><router-outlet /></main>
   `,
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent {
-  readonly live: LiveAngularRef<CounterState> = injectLiveAngular<CounterState>('counter');
-  readonly count = this.live.select('count');
-
-  increment(): void {
-    void this.live.pushEvent('increment').catch(() => undefined);
-  }
-
-  reset(): void {
-    void this.live.pushEvent('reset').catch(() => undefined);
-  }
+  readonly auth = inject(AuthService);
+  async logout(): Promise<void> { await this.auth.logout(); }
 }

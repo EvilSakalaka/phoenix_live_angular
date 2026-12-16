@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import {
   LIVE_ANGULAR_CONFIG,
   LiveAngularChannel,
@@ -57,6 +58,7 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
+        provideRouter([]),
         { provide: LIVE_ANGULAR_CONFIG, useValue: config },
         LiveAngularConnectionManager,
       ],

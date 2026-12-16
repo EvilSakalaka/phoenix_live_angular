@@ -149,9 +149,9 @@ mix.bat test
 mix.bat phx.server
 ```
 
-The backend uses a local path dependency to the Elixir library. It exposes the
-development-only `/demo/session` endpoint, the authenticated `/live-angular`
-socket and an allowlisted `counter` view.
+The backend uses a local path dependency to the Elixir library. It exposes
+SQLite-backed `/api/auth` registration/login/session endpoints, the
+authenticated `/live-angular` socket and an allowlisted `counter` view.
 
 ### Angular development server
 
@@ -269,8 +269,8 @@ The runtime rejects malformed protocol data, unsafe keys such as `__proto__`,
 unauthorized operations. Errors and telemetry must not expose credentials or
 private state.
 
-The demo deliberately uses a fixed development identity and permissive
-development origin settings. It is not a production authentication setup.
+The demo uses a local SQLite-backed development identity and permissive
+development origin settings. It is not a production identity provider.
 
 ## Testing and release verification
 
@@ -278,7 +278,7 @@ See [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md) for the complete
 verification record. The latest verified results are:
 
 - 18 Elixir library tests;
-- 8 Phoenix backend tests;
+- 9 Phoenix backend tests;
 - 7 Angular library tests;
 - 1 Angular demo test;
 - successful production builds and demo packaging;
@@ -451,7 +451,7 @@ mix.bat phx.server
 ```
 
 A backend lokális path dependencyként használja a Phoenix libraryt, és a
-`/demo/session`, `/live-angular` valamint az allowlistelt `counter` view részeit
+`/api/auth`, `/live-angular` valamint az allowlistelt `counter` view részeit
 adja.
 
 ### Angular dev server

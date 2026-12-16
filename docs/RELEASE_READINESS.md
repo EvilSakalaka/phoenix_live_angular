@@ -9,9 +9,9 @@ The following checks passed on 2026-12-16:
 | Area | Checks | Result |
 | --- | --- | --- |
 | Elixir library | `mix.bat format --check-formatted`, `mix.bat compile --warnings-as-errors`, `mix.bat test` | 18 tests passed |
-| Phoenix demo backend | The same three Mix checks | 8 tests passed |
+| Phoenix demo backend | The same three Mix checks | 9 tests passed |
 | Angular library | `npm.cmd test -- --watch=false`, production build | 3 files / 7 tests passed |
-| Angular demo | `ng test --watch=false`, production build | 1 test passed; 135.81 kB initial bundle |
+| Angular demo | `ng test --watch=false`, production build | 1 test passed; 328.68 kB initial bundle |
 | Demo packaging | `scripts/build-demo.ps1` | Angular output copied to `examples/backend/priv/static/angular` |
 | T1 transport acceptance | `scripts/t1-acceptance.ps1` against a running Phoenix server | 5 acceptance checks passed |
 | Repository hygiene | `git diff --check` | Passed |
@@ -34,7 +34,7 @@ handoff. It is not ready for production deployment or publication.
 
 Remaining limitations and follow-ups:
 
-- The demo session uses fixed development identity/context data; it is not a production authentication integration.
+- The demo uses local SQLite-backed registration/session authentication; it is not a production identity provider or account-recovery flow.
 - Development origin settings are permissive. A deployment must configure allowed origins, TLS and the real authentication boundary.
 - View state is in memory. Backend restart or reconnect starts from a fresh snapshot; there is no persistence or automatic mutation replay.
 - Protocol v1 currently sends full snapshots; patch delivery is deferred.

@@ -2,6 +2,7 @@ defmodule BackendWeb.LiveAngularSocket do
   use Phoenix.Socket
 
   alias Phoenix.LiveAngular.Context
+  alias Backend.Accounts
 
   channel("la:*", Phoenix.LiveAngular.Channel)
 
@@ -25,9 +26,12 @@ defmodule BackendWeb.LiveAngularSocket do
   def id(_socket), do: nil
 
   defp authenticated_user(session) when is_map(session) do
-    case Map.get(session, :demo_user_id) || Map.get(session, "demo_user_id") do
-      7 -> {:ok, 7}
-      _ -> :error
+    case Map.get(session, :user_id) || Map.get(session, "user_id") do
+      user_id when is_integer(user_id) ->
+        if Accounts.get_user(user_id), do: {:ok, user_id}, else: :error
+
+      _ ->
+        :error
     end
   end
 

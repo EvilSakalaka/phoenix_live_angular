@@ -4,13 +4,19 @@ defmodule BackendWeb.LiveAngularSocketTest do
 
   @endpoint BackendWeb.Endpoint
 
-  test "requires the signed demo session and joins the allowlisted counter" do
+  setup do
+    email = "socket-#{System.os_time(:nanosecond)}@example.com"
+    {:ok, user} = Backend.Accounts.register_user(%{email: email, password: "password123"})
+    %{user: user}
+  end
+
+  test "requires the signed user session and joins the allowlisted counter", %{user: user} do
     assert :error =
              connect(BackendWeb.LiveAngularSocket, %{}, connect_info: %{session: %{}})
 
     assert {:ok, socket} =
              connect(BackendWeb.LiveAngularSocket, %{},
-               connect_info: %{session: %{demo_user_id: 7}}
+               connect_info: %{session: %{user_id: user.id}}
              )
 
     assert {:ok, reply, channel_socket} =
@@ -34,10 +40,10 @@ defmodule BackendWeb.LiveAngularSocketTest do
     assert_reply(ref, :ok, %{"id" => "increment-1", "version" => 1})
   end
 
-  test "rejects an unauthorized counter event" do
+  test "rejects an unauthorized counter event", %{user: user} do
     assert {:ok, socket} =
              connect(BackendWeb.LiveAngularSocket, %{},
-               connect_info: %{session: %{demo_user_id: 7}}
+               connect_info: %{session: %{user_id: user.id}}
              )
 
     {:ok, _reply, channel_socket} =

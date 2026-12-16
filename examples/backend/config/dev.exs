@@ -16,6 +16,10 @@ config :backend, BackendWeb.Endpoint,
   secret_key_base: "yw0IjC7pjmiTLTRoUHuM31V7mPh8PrhYevsYNCWja54k3YSWyQYjzk0HWaltPJfN",
   watchers: []
 
+config :backend, Backend.Repo,
+  database: Path.expand("../backend_dev.db", __DIR__),
+  pool_size: 5
+
 # ## SSL Support
 #
 # In order to use HTTPS in development, a self-signed
