@@ -9,20 +9,24 @@
     "live-angular": {
       "projectType": "library",
       "root": "projects/live-angular",
-      "sourceRoot": "projects/live-angular/src",
+      "sourceRoot": "projects/live-angular",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "configurations": {
             "production": {
               "tsConfig": "projects/live-angular/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/live-angular/tsconfig.lib.json"
+              "compilationMode": "full"
             }
           },
-          "defaultConfiguration": "production"
+          "defaultConfiguration": "production",
+          "options": {
+            "tsConfig": "projects/live-angular/tsconfig.lib.json",
+            "outputPath": "dist/live-angular"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test",
