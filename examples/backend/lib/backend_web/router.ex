@@ -5,6 +5,16 @@ defmodule BackendWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :browser do
+    plug :accepts, ["html"]
+  end
+
+  scope "/", BackendWeb do
+    pipe_through :browser
+
+    get "/", FrontendController, :index
+  end
+
   scope "/api", BackendWeb do
     pipe_through :api
   end
@@ -13,10 +23,6 @@ defmodule BackendWeb.Router do
     pipe_through :api
 
     get "/session", DemoSessionController, :create
-  end
-
-  pipeline :browser do
-    plug :accepts, ["html"]
   end
 
   scope "/angular", BackendWeb do
