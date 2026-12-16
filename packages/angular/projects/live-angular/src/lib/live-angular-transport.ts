@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, Provider, inject, makeEnvironmentProviders } from '@angular/core';
+import { DestroyRef, Injectable, InjectionToken, Provider, inject, makeEnvironmentProviders } from '@angular/core';
 import { Socket } from 'phoenix';
 
 export type LiveAngularParams = Record<string, unknown>;
@@ -19,6 +19,8 @@ export interface LiveAngularChannel {
   leave(timeout?: number): LiveAngularPush;
   on(event: string, callback: (response?: unknown) => void): number;
   off(event: string, ref?: number): void;
+  onClose?(callback: (payload?: unknown) => void): number;
+  onError?(callback: (reason?: unknown) => void): number;
   push(event: string, payload: LiveAngularParams, timeout?: number): LiveAngularPush;
 }
 
@@ -26,6 +28,10 @@ export interface LiveAngularSocket {
   connect(): void;
   disconnect(callback?: () => void, code?: number, reason?: string): void;
   channel(topic: string, params?: LiveAngularParams): LiveAngularChannel;
+  onOpen?(callback: () => void): string;
+  onClose?(callback: (event?: unknown) => void): string;
+  onError?(callback: (error?: unknown) => void): string;
+  off?(refs: string[]): void;
 }
 
 export type LiveAngularSocketFactory = (
@@ -76,10 +82,12 @@ export class LiveAngularConnectionManager {
   private readonly socket: LiveAngularSocket;
 
   private readonly config = inject(LIVE_ANGULAR_CONFIG);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     const factory = this.config.socketFactory ?? defaultSocketFactory;
     this.socket = factory(this.config.endpoint, { params: this.config.params });
+    this.destroyRef.onDestroy(() => this.close());
   }
 
   connect(): void {
