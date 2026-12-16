@@ -1,0 +1,4 @@
+# Architecture decisions
+Accepted working decisions: standalone libraries, no LiveView dependency; Phoenix Channels transport; one process per view; Angular owns rendering/routing; public/private separation; full snapshots before patches; no offline mutation replay; host-owned authentication and allowlist; monorepo. These are project constraints, not proof of implementation.
+
+Provisional decisions: package names, MIT license, exact supported versions, host authorization callback signature, frontend demo placement. Verify locally; do not publish or change licensing without approval. Use host-owned socket rather than requiring a generic library socket with implicit auth. Shared-process components, router macros, SSR, type generation and optimistic updates deferred. Protocol v1 normative; changes require updating protocol and both implementations together.
