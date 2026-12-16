@@ -1,0 +1,30 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: #10131a;
+  color: #f3f5f7;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+
+.shell {
+  width: min(680px, calc(100% - 40px));
+  min-height: 100vh;
+  margin: 0 auto;
+  display: grid;
+  align-content: center;
+  gap: 18px;
+}
+
+.eyebrow, .label, .status { color: #92a0b3; text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; }
+h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 5rem); line-height: .95; }
+.lede { color: #b7c0cc; font-size: 1.1rem; }
+.card { display: grid; gap: 10px; padding: 32px; border: 1px solid #2b3442; border-radius: 20px; background: #171c25; }
+.count { font-size: clamp(4rem, 16vw, 9rem); line-height: .9; }
+.status { color: #7de2a8; }
+.actions { display: flex; gap: 12px; }
+button { cursor: pointer; border: 0; border-radius: 999px; padding: 13px 22px; background: #7de2a8; color: #10131a; font-weight: 700; }
+button.secondary { background: #2b3442; color: #f3f5f7; }
+button:disabled { cursor: wait; opacity: .45; }
+.error { color: #ff9a9a; }

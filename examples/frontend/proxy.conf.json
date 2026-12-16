@@ -1,0 +1,11 @@
+{
+  "/demo": {
+    "target": "http://localhost:4000",
+    "secure": false
+  },
+  "/live-angular": {
+    "target": "ws://localhost:4000",
+    "secure": false,
+    "ws": true
+  }
+}

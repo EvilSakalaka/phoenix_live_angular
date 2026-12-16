@@ -5,7 +5,7 @@ A proposed server-driven state framework for Phoenix and Angular. Two independen
 - `packages/phoenix_live_angular`: Elixir Mix library
 - `packages/angular`: Angular workspace, `projects/live-angular` library
 - `examples/backend`: Phoenix host application
-- `examples/frontend`: planned or existing Angular demo; inspect before creating
+- `examples/frontend`: Angular counter demo consuming the local built library
 - `docs/`: architecture and implementation guidance
 - `protocol/`: wire contract
 

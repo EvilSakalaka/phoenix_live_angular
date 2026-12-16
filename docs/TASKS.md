@@ -9,7 +9,7 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
 - [x] C1 Angular package metadata, shared Phoenix connection manager, unique topics.
 - [x] C2 Ref API, Signals, event promises, DestroyRef, status and reconnect handling; unit tests.
 - [x] D1 Phoenix playground counter with authenticated demo socket and local library dependency.
-- [ ] D2 Angular demo in existing workspace or existing frontend; consume local built library without publishing.
+- [x] D2 Angular demo in existing workspace or existing frontend; consume local built library without publishing.
 - [ ] D3 Static production hosting and dev proxy; document exact commands.
 - [ ] T1 Real browser integration and security acceptance tests from TESTING.md.
 - [ ] R1 Verify all checks, document versions, remaining limitations and release readiness. No publication.
@@ -48,3 +48,8 @@ For each task: inspect, implement, test, report. Mark complete only with evidenc
   `/live-angular` socket, an allowlisted `counter` view and explicit join/event
   authorization. Backend `mix.bat format --check-formatted`,
   `mix.bat compile --warnings-as-errors`, and `mix.bat test` pass (5 tests).
+- 2026-12-16: D2 verified. `examples/frontend` is an Angular 22 demo that
+  consumes the production-built `@live-angular/core` through a local `file:`
+  dependency, bootstraps the signed demo session, and renders the server
+  counter through the Signals ref API. Frontend `ng test --watch=false` and
+  production `ng build` pass (1 test).

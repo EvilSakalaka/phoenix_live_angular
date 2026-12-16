@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, InjectionToken, Provider, inject, makeEnvironmentProviders } from '@angular/core';
+import { DestroyRef, Inject, Injectable, InjectionToken, Provider, makeEnvironmentProviders } from '@angular/core';
 import { Socket } from 'phoenix';
 
 export type LiveAngularParams = Record<string, unknown>;
@@ -81,13 +81,13 @@ export interface LiveAngularViewChannel {
 export class LiveAngularConnectionManager {
   private readonly socket: LiveAngularSocket;
 
-  private readonly config = inject(LIVE_ANGULAR_CONFIG);
-  private readonly destroyRef = inject(DestroyRef);
-
-  constructor() {
-    const factory = this.config.socketFactory ?? defaultSocketFactory;
-    this.socket = factory(this.config.endpoint, { params: this.config.params });
-    this.destroyRef.onDestroy(() => this.close());
+  constructor(
+    @Inject(LIVE_ANGULAR_CONFIG) config: LiveAngularConfig,
+    destroyRef: DestroyRef,
+  ) {
+    const factory = config.socketFactory ?? defaultSocketFactory;
+    this.socket = factory(config.endpoint, { params: config.params });
+    destroyRef.onDestroy(() => this.close());
   }
 
   connect(): void {
