@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LiveAngularRef, injectLiveAngular } from '@live-angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Signal, inject } from '@angular/core';
+import { LiveAngularConnectionManager, LiveAngularRef } from '@live-angular/core';
 
 interface CounterState { readonly count: number; }
 
@@ -17,8 +17,17 @@ interface CounterState { readonly count: number; }
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CounterPageComponent {
-  readonly live: LiveAngularRef<CounterState> = injectLiveAngular<CounterState>('counter');
-  readonly count = this.live.select('count');
+  readonly live: LiveAngularRef<CounterState>;
+  readonly count: Signal<number | undefined>;
+
+  constructor() {
+    const manager = inject(LiveAngularConnectionManager);
+    const destroyRef = inject(DestroyRef);
+    this.live = new LiveAngularRef<CounterState>(manager, 'counter');
+    this.count = this.live.select('count');
+    destroyRef.onDestroy(() => this.live.destroy());
+  }
+
   increment(): void { void this.live.pushEvent('increment').catch(() => undefined); }
   reset(): void { void this.live.pushEvent('reset').catch(() => undefined); }
 }
