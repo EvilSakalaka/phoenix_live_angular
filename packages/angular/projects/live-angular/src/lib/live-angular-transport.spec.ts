@@ -48,4 +48,36 @@ describe('LiveAngularConnectionManager', () => {
     expect(() => liveAngularTopic('counter:unsafe', 'instance')).toThrow();
     expect(liveAngularTopic('counter', 'instance')).toBe('la:counter:instance');
   });
+
+  it('resolves parameter factories inside the Angular injection context', () => {
+    let factoryCalls = 0;
+    let socketParams: LiveAngularConfig['params'];
+    const config: LiveAngularConfig = {
+      endpoint: '/socket',
+      params: () => {
+        factoryCalls += 1;
+        return { csrf: 'token' };
+      },
+      socketFactory: (_endpoint, options) => {
+        socketParams = options.params;
+        return {
+          connect: () => undefined,
+          disconnect: () => undefined,
+          channel: (topic) => ({ topic } as LiveAngularChannel),
+        };
+      },
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LIVE_ANGULAR_CONFIG, useValue: config },
+        LiveAngularConnectionManager,
+      ],
+    });
+
+    TestBed.inject(LiveAngularConnectionManager);
+
+    expect(factoryCalls).toBe(1);
+    expect(socketParams).toEqual({ csrf: 'token' });
+  });
 });

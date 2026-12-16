@@ -86,7 +86,11 @@ export class LiveAngularConnectionManager {
     destroyRef: DestroyRef,
   ) {
     const factory = config.socketFactory ?? defaultSocketFactory;
-    this.socket = factory(config.endpoint, { params: config.params });
+    // Resolve Angular-backed parameter factories while this service is being
+    // constructed inside an injection context. Phoenix may evaluate socket
+    // params later, outside Angular's injection context.
+    const params = typeof config.params === 'function' ? config.params() : config.params;
+    this.socket = factory(config.endpoint, { params });
     destroyRef.onDestroy(() => this.close());
   }
 
