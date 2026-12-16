@@ -10,7 +10,7 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
 - [x] C2 Ref API, Signals, event promises, DestroyRef, status and reconnect handling; unit tests.
 - [x] D1 Phoenix playground counter with authenticated demo socket and local library dependency.
 - [x] D2 Angular demo in existing workspace or existing frontend; consume local built library without publishing.
-- [ ] D3 Static production hosting and dev proxy; document exact commands.
+- [x] D3 Static production hosting and dev proxy; document exact commands.
 - [ ] T1 Real browser integration and security acceptance tests from TESTING.md.
 - [ ] R1 Verify all checks, document versions, remaining limitations and release readiness. No publication.
 
@@ -53,3 +53,8 @@ For each task: inspect, implement, test, report. Mark complete only with evidenc
   dependency, bootstraps the signed demo session, and renders the server
   counter through the Signals ref API. Frontend `ng test --watch=false` and
   production `ng build` pass (1 test).
+- 2026-12-16: D3 verified. The Angular build can be copied into the Phoenix
+  host's `priv/static/angular` directory with `scripts/build-demo.ps1` and is
+  served at `/angular/`. The SPA fallback is limited to HTML navigation, while
+  missing assets and API paths remain 404s; the development proxy remains
+  available through `examples/frontend/proxy.conf.json`.

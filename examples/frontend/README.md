@@ -34,3 +34,18 @@ publishing is not required. Rebuild the library after changing it.
 
 This demo uses the fixed local `user_id: 7` backend session from D1 and is not
 production authentication.
+
+## Production-style Phoenix hosting
+
+To build the Angular library and copy the hashed production files into the
+Phoenix host's `priv/static/angular` directory, run from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build-demo.ps1
+```
+
+Then start the backend and open `http://localhost:4000/angular/`. Phoenix
+serves static assets directly and uses the Angular shell only for HTML
+navigation under `/angular/`; missing assets and API paths remain 404s. The
+generated files are ignored by git. Re-run the script after frontend or
+library changes.

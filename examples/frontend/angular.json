@@ -17,6 +17,7 @@
             "browser": "src/main.ts",
             "index": "src/index.html",
             "outputPath": "dist/live-angular-demo",
+            "baseHref": "/angular/",
             "tsConfig": "tsconfig.app.json",
             "assets": ["src/favicon.ico"],
             "styles": ["src/styles.css"]

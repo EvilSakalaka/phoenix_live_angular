@@ -14,4 +14,15 @@ defmodule BackendWeb.Router do
 
     get "/session", DemoSessionController, :create
   end
+
+  pipeline :browser do
+    plug :accepts, ["html"]
+  end
+
+  scope "/angular", BackendWeb do
+    pipe_through :browser
+
+    get "/", FrontendController, :index
+    get "/*path", FrontendController, :index
+  end
 end
