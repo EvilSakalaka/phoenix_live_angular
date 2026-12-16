@@ -11,7 +11,7 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
 - [x] D1 Phoenix playground counter with authenticated demo socket and local library dependency.
 - [x] D2 Angular demo in existing workspace or existing frontend; consume local built library without publishing.
 - [x] D3 Static production hosting and dev proxy; document exact commands.
-- [ ] T1 Real browser integration and security acceptance tests from TESTING.md.
+- [x] T1 Real browser integration and security acceptance tests from TESTING.md.
 - [ ] R1 Verify all checks, document versions, remaining limitations and release readiness. No publication.
 
 ## Verified progress
@@ -58,3 +58,9 @@ For each task: inspect, implement, test, report. Mark complete only with evidenc
   served at `/angular/`. The SPA fallback is limited to HTML navigation, while
   missing assets and API paths remain 404s; the development proxy remains
   available through `examples/frontend/proxy.conf.json`.
+- 2026-12-16: T1 verified. `scripts/t1-acceptance.ps1` exercises the real
+  Phoenix HTTP session and websocket transport, rejects socket connections
+  without CSRF, validates join/event/snapshot correlation, and checks that
+  private session/context data is absent from responses and frames. Browser
+  checks cover two independent tabs and disconnect/reconnect behavior; the
+  frontend README records the exact manual steps.

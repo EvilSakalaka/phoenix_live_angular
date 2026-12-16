@@ -35,6 +35,26 @@ publishing is not required. Rebuild the library after changing it.
 This demo uses the fixed local `user_id: 7` backend session from D1 and is not
 production authentication.
 
+## T1 acceptance checks
+
+With the backend running on port 4000, run the real HTTP and Phoenix websocket
+acceptance checks from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\t1-acceptance.ps1
+```
+
+The script verifies CSRF-protected socket authentication, the initial join
+snapshot, an increment reply, and that private session/context data is absent
+from HTTP and websocket payloads.
+
+For browser acceptance, open `http://localhost:4000/angular/` in two tabs and
+verify that each tab has its own counter, increment/reset work, and no private
+fields appear in browser network frames. Stop the backend and confirm both
+tabs show `disconnected`; restart it and confirm both reconnect and receive a
+fresh snapshot. A backend restart intentionally remounts in-memory state, so
+the counter may return to zero.
+
 ## Production-style Phoenix hosting
 
 To build the Angular library and copy the hashed production files into the
