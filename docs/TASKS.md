@@ -8,7 +8,7 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
 - [x] S4 handle_info, PubSub, leave/crash, resync and limits; channel tests.
 - [x] C1 Angular package metadata, shared Phoenix connection manager, unique topics.
 - [x] C2 Ref API, Signals, event promises, DestroyRef, status and reconnect handling; unit tests.
-- [ ] D1 Phoenix playground counter with authenticated demo socket and local library dependency.
+- [x] D1 Phoenix playground counter with authenticated demo socket and local library dependency.
 - [ ] D2 Angular demo in existing workspace or existing frontend; consume local built library without publishing.
 - [ ] D3 Static production hosting and dev proxy; document exact commands.
 - [ ] T1 Real browser integration and security acceptance tests from TESTING.md.
@@ -42,3 +42,9 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
   by Phoenix ChannelTest fixtures.
 
 For each task: inspect, implement, test, report. Mark complete only with evidence. Stop and ask on architectural conflicts.
+
+- 2026-12-16: D1 verified. The Phoenix playground now uses the local
+  `phoenix_live_angular` path dependency, an authenticated session-backed
+  `/live-angular` socket, an allowlisted `counter` view and explicit join/event
+  authorization. Backend `mix.bat format --check-formatted`,
+  `mix.bat compile --warnings-as-errors`, and `mix.bat test` pass (5 tests).
