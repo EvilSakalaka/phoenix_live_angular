@@ -4,7 +4,7 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
 - [x] A0 Audit scaffold, versions, git status, baseline checks; record failures.
 - [x] S1 View Socket, State helpers, behaviour and unit tests.
 - [x] S2 Registry, trusted host context, explicit authorization contract and protocol validation.
-- [ ] S3 Generic Channel join/mount/event/reply/snapshot; test isolation and private exclusion.
+- [x] S3 Generic Channel join/mount/event/reply/snapshot; test isolation and private exclusion.
 - [ ] S4 handle_info, PubSub, leave/crash, resync and limits; channel tests.
 - [ ] C1 Angular package metadata, shared Phoenix connection manager, unique topics.
 - [ ] C2 Ref API, Signals, event promises, DestroyRef, status and reconnect handling; unit tests.
@@ -30,5 +30,10 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
   context is private, and protocol v1 join/event/topic validation rejects
   unsupported versions, unsafe keys, malformed identifiers, and invalid JSON
   values.
+- 2026-12-16: S3 verified. Server `mix.bat format --check-formatted`,
+  `mix.bat compile --warnings-as-errors`, and `mix.bat test` pass (13 tests).
+  The generic channel now performs validated joins, mounts, event authorization,
+  serial callback execution, native replies, full snapshots, and process-local
+  state isolation without exposing private state or trusted context.
 
 For each task: inspect, implement, test, report. Mark complete only with evidence. Stop and ask on architectural conflicts.

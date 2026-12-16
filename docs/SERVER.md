@@ -5,4 +5,11 @@ Callbacks: mount(params, trusted_context, socket) -> {:ok, socket} | {:error, re
 
 Host registers `channel "la:*", Phoenix.LiveAngular.Channel`. Authenticate connect; derive context on server; authorize view before mount. Require explicit event authorization policy (default deny). Use native join reply for initial snapshot. All events and handle_info changes use same commit path. Send snapshot only on public change; native reply even on no-op. Use PubSub subscriptions in mount. Unknown internal messages handled safely. Do not depend on terminate for critical cleanup. Long-running domain work belongs to supervised application services.
 
+For the generic channel, the host Phoenix socket must assign the validated
+`%Phoenix.LiveAngular.Registry{}` as `:live_angular_registry` and a server-created
+`%Phoenix.LiveAngular.Context{}` as `:live_angular_context` before the join. The
+channel stores its selected view module and process-local view socket in
+transport assigns; neither private state nor trusted context is included in
+join replies, snapshots, or event replies.
+
 Test with ExUnit and Phoenix.ChannelTest in a minimal host fixture. No DB needed for counter demo. Validate JSON encoding using configured serializer; reject non-JSON values, ambiguous keys and oversized payloads. Runtime should never send raw exception reasons to clients.
