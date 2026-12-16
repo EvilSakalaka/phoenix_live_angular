@@ -12,7 +12,7 @@ All tasks unverified; inspect existing work first. Complete in order unless depe
 - [x] D2 Angular demo in existing workspace or existing frontend; consume local built library without publishing.
 - [x] D3 Static production hosting and dev proxy; document exact commands.
 - [x] T1 Real browser integration and security acceptance tests from TESTING.md.
-- [ ] R1 Verify all checks, document versions, remaining limitations and release readiness. No publication.
+- [x] R1 Verify all checks, document versions, remaining limitations and release readiness. No publication.
 
 ## Verified progress
 
@@ -64,3 +64,7 @@ For each task: inspect, implement, test, report. Mark complete only with evidenc
   private session/context data is absent from responses and frames. Browser
   checks cover two independent tabs and disconnect/reconnect behavior; the
   frontend README records the exact manual steps.
+- 2026-12-16: R1 verified. Library, backend, Angular, demo build, repository
+  hygiene and real transport acceptance checks pass. Actual runtime/dependency
+  versions and the local-demo-only readiness decision are recorded in
+  `docs/RELEASE_READINESS.md`; no package publication or remote push was done.

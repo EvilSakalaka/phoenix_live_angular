@@ -10,6 +10,7 @@ A proposed server-driven state framework for Phoenix and Angular. Two independen
 - `protocol/`: wire contract
 
 Start with [AGENTS.md](AGENTS.md) and [TASKS](docs/TASKS.md). Architecture: [ARCHITECTURE](docs/ARCHITECTURE.md). Package names and MIT license are provisional; do not publish without verification.
+Release verification and current limitations: [RELEASE_READINESS](docs/RELEASE_READINESS.md).
 
 ## Baseline checks
 From `packages/phoenix_live_angular`: `mix deps.get`, `mix format --check-formatted`, `mix compile --warnings-as-errors`, `mix test`.
