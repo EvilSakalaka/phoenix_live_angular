@@ -1,4 +1,4 @@
-import { InjectionToken, Provider, makeEnvironmentProviders } from '@angular/core';
+import { InjectionToken, NgZone, Optional, Provider, makeEnvironmentProviders } from '@angular/core';
 import { Socket } from 'phoenix';
 
 export type LiveAngularParams = Record<string, unknown>;
@@ -83,9 +83,11 @@ export interface LiveAngularViewChannel {
 export class LiveAngularConnectionManager {
   private readonly socket: LiveAngularSocket;
   private readonly logger?: LiveAngularLogger;
+  private readonly zone?: NgZone;
 
-  constructor(config: LiveAngularConfig) {
+  constructor(config: LiveAngularConfig, zone?: NgZone) {
     this.logger = config.logger;
+    this.zone = zone;
     const factory = config.socketFactory ?? defaultSocketFactory;
     // Resolve Angular-backed parameter factories while this service is being
     // constructed inside an injection context. Phoenix may evaluate socket
@@ -118,6 +120,14 @@ export class LiveAngularConnectionManager {
     this.logger?.(message, details);
   }
 
+  run(callback: () => void): void {
+    if (this.zone) {
+      this.zone.run(callback);
+    } else {
+      callback();
+    }
+  }
+
   close(): void {
     this.socket.disconnect();
   }
@@ -128,8 +138,9 @@ export function provideLiveAngular(config: LiveAngularConfig): ReturnType<typeof
     { provide: LIVE_ANGULAR_CONFIG, useValue: config },
     {
       provide: LiveAngularConnectionManager,
-      useFactory: (resolvedConfig: LiveAngularConfig) => new LiveAngularConnectionManager(resolvedConfig),
-      deps: [LIVE_ANGULAR_CONFIG],
+      useFactory: (resolvedConfig: LiveAngularConfig, zone: NgZone) =>
+        new LiveAngularConnectionManager(resolvedConfig, zone),
+      deps: [LIVE_ANGULAR_CONFIG, [new Optional(), NgZone]],
     },
   ];
   return makeEnvironmentProviders(providers);

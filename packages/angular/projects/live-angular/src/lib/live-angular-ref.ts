@@ -127,9 +127,9 @@ export class LiveAngularRef<T extends object> {
     this.installListeners();
     manager.log('channel-join-requested', { topic: this.channel.topic });
     manager.connect();
-    this.channel.join().receive('ok', (payload) => this.handleJoin(payload))
-      .receive('error', (payload) => this.handleJoinError(payload))
-      .receive('timeout', () => this.handleDisconnect(new LiveAngularUnknownOutcomeError()));
+    this.channel.join().receive('ok', (payload) => this.manager.run(() => this.handleJoin(payload)))
+      .receive('error', (payload) => this.manager.run(() => this.handleJoinError(payload)))
+      .receive('timeout', () => this.manager.run(() => this.handleDisconnect(new LiveAngularUnknownOutcomeError())));
   }
 
   select<K extends keyof T>(key: K): Signal<T[K] | undefined> {
@@ -176,11 +176,11 @@ export class LiveAngularRef<T extends object> {
   }
 
   private installListeners(): void {
-    this.listenerRefs.push({ event: 'la:snapshot', ref: this.channel.on('la:snapshot', (payload) => this.handleSnapshot(payload)) });
-    this.listenerRefs.push({ event: 'la:effect', ref: this.channel.on('la:effect', (payload) => this.handleEffect(payload)) });
-    const errorRef = this.channel.onError?.((reason) => this.handleDisconnect(reason));
+    this.listenerRefs.push({ event: 'la:snapshot', ref: this.channel.on('la:snapshot', (payload) => this.manager.run(() => this.handleSnapshot(payload))) });
+    this.listenerRefs.push({ event: 'la:effect', ref: this.channel.on('la:effect', (payload) => this.manager.run(() => this.handleEffect(payload))) });
+    const errorRef = this.channel.onError?.((reason) => this.manager.run(() => this.handleDisconnect(reason)));
     if (errorRef !== undefined) this.listenerRefs.push({ event: 'phx_error', ref: errorRef });
-    const closeRef = this.channel.onClose?.(() => this.destroyed || this.statusSignal.set('closed'));
+    const closeRef = this.channel.onClose?.(() => this.manager.run(() => this.destroyed || this.statusSignal.set('closed')));
     if (closeRef !== undefined) this.listenerRefs.push({ event: 'phx_close', ref: closeRef });
   }
 
