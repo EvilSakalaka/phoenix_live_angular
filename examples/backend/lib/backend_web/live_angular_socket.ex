@@ -22,14 +22,17 @@ defmodule BackendWeb.LiveAngularSocket do
              |> Phoenix.Socket.assign(:live_angular_context, Context.new(%{user_id: user_id}))}
 
           {:error, reason} ->
-            Logger.error("LiveAngular socket refused: registry unavailable", reason: reason)
+            Logger.error(
+              "LiveAngular socket refused: registry unavailable reason=#{inspect(reason)}"
+            )
+
             :error
         end
 
       {:error, reason} ->
-        Logger.warning("LiveAngular socket refused: authentication failed",
-          reason: reason,
-          session_keys: session_keys(session)
+        Logger.warning(
+          "LiveAngular socket refused: authentication failed " <>
+            "reason=#{inspect(reason)} session_keys=#{inspect(session_keys(session))}"
         )
 
         :error
@@ -37,8 +40,9 @@ defmodule BackendWeb.LiveAngularSocket do
   end
 
   def connect(_params, _socket, connect_info) do
-    Logger.warning("LiveAngular socket refused: session connect_info missing",
-      connect_info_keys: keys(connect_info)
+    Logger.warning(
+      "LiveAngular socket refused: session connect_info missing " <>
+        "connect_info_keys=#{inspect(keys(connect_info))}"
     )
 
     :error
