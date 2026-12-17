@@ -45,11 +45,18 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
-    await this.submit('/api/auth/logout', {});
-    this.user.set(null);
+    try {
+      await this.submit('/api/auth/logout', {}, false);
+    } finally {
+      this.user.set(null);
+    }
   }
 
-  private async submit(path: string, payload: Record<string, string>): Promise<void> {
+  private async submit(
+    path: string,
+    payload: Record<string, string>,
+    requireAuthenticated = true,
+  ): Promise<void> {
     this.error.set(null);
     const response = await fetch(path, {
       method: 'POST', credentials: 'same-origin',
@@ -57,7 +64,7 @@ export class AuthService {
       body: JSON.stringify(payload),
     });
     const body = (await response.json()) as AuthResponse;
-    if (!response.ok || !body.authenticated) {
+    if (!response.ok || (requireAuthenticated && !body.authenticated)) {
       const message = body.error === 'invalid_credentials' ? 'Invalid email or password.' : this.formatErrors(body);
       this.error.set(message);
       throw new Error(message);

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
 
 @Component({
@@ -15,5 +16,15 @@ import { AuthService } from './auth.service';
 })
 export class AppComponent {
   readonly auth = inject(AuthService);
-  async logout(): Promise<void> { await this.auth.logout(); }
+  private readonly router = inject(Router);
+
+  async logout(): Promise<void> {
+    try {
+      await this.auth.logout();
+    } catch {
+      // Local authentication is cleared in AuthService even if the request fails.
+    } finally {
+      await this.router.navigateByUrl('/login');
+    }
+  }
 }
