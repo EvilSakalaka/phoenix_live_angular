@@ -3,10 +3,13 @@ import { Socket } from 'phoenix';
 
 export type LiveAngularParams = Record<string, unknown>;
 
+export type LiveAngularLogger = (message: string, details?: unknown) => void;
+
 export interface LiveAngularConfig {
   readonly endpoint: string;
   readonly params?: LiveAngularParams | (() => LiveAngularParams);
   readonly socketFactory?: LiveAngularSocketFactory;
+  readonly logger?: LiveAngularLogger;
 }
 
 export interface LiveAngularPush {
@@ -79,17 +82,27 @@ export interface LiveAngularViewChannel {
 
 export class LiveAngularConnectionManager {
   private readonly socket: LiveAngularSocket;
+  private readonly logger?: LiveAngularLogger;
 
   constructor(config: LiveAngularConfig) {
+    this.logger = config.logger;
     const factory = config.socketFactory ?? defaultSocketFactory;
     // Resolve Angular-backed parameter factories while this service is being
     // constructed inside an injection context. Phoenix may evaluate socket
     // params later, outside Angular's injection context.
     const params = typeof config.params === 'function' ? config.params() : config.params;
+    this.logger?.('socket-created', {
+      endpoint: config.endpoint,
+      paramKeys: params ? Object.keys(params).sort() : [],
+    });
     this.socket = factory(config.endpoint, { params });
+    this.socket.onOpen?.(() => this.logger?.('socket-open'));
+    this.socket.onClose?.((event) => this.logger?.('socket-close', event));
+    this.socket.onError?.((error) => this.logger?.('socket-error', error));
   }
 
   connect(): void {
+    this.logger?.('socket-connect-requested');
     this.socket.connect();
   }
 
@@ -97,7 +110,12 @@ export class LiveAngularConnectionManager {
     const instanceId = createLiveAngularInstanceId();
     const topic = liveAngularTopic(viewKey, instanceId);
     const channel = this.socket.channel(topic, { protocol: 1, params });
+    this.logger?.('channel-created', { viewKey, topic });
     return { instanceId, topic, channel };
+  }
+
+  log(message: string, details?: unknown): void {
+    this.logger?.(message, details);
   }
 
   close(): void {

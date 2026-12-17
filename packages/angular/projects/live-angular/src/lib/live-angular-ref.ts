@@ -125,6 +125,7 @@ export class LiveAngularRef<T extends object> {
     const viewChannel = manager.createViewChannel(view, params);
     this.channel = viewChannel.channel;
     this.installListeners();
+    manager.log('channel-join-requested', { topic: this.channel.topic });
     manager.connect();
     this.channel.join().receive('ok', (payload) => this.handleJoin(payload))
       .receive('error', (payload) => this.handleJoinError(payload))
@@ -186,15 +187,23 @@ export class LiveAngularRef<T extends object> {
   private handleJoin(payload: unknown): void {
     if (this.destroyed) return;
     if (!isSnapshot(payload)) {
+      this.manager.log('channel-join-invalid-snapshot', { topic: this.channel.topic });
       this.handleError(new Error('Invalid LiveAngular join snapshot'));
       return;
     }
     this.applySnapshot(payload);
     this.statusSignal.set('ready');
     this.errorSignal.set(undefined);
+    this.manager.log('channel-join-ready', {
+      topic: this.channel.topic,
+      epoch: payload.epoch,
+      version: payload.version,
+      stateKeys: Object.keys(payload.state).sort(),
+    });
   }
 
   private handleJoinError(payload: unknown): void {
+    this.manager.log('channel-join-error', { topic: this.channel.topic, payload });
     this.handleError(isErrorReply(payload) ? errorFromReply(payload) : new Error('LiveAngular join failed'));
   }
 
@@ -250,6 +259,7 @@ export class LiveAngularRef<T extends object> {
 
   private handleDisconnect(reason: unknown): void {
     if (this.destroyed) return;
+    this.manager.log('channel-disconnected', { topic: this.channel.topic, reason });
     this.statusSignal.set('disconnected');
     this.rejectAll(new LiveAngularUnknownOutcomeError());
     if (reason instanceof Error) this.errorSignal.set(reason);
@@ -257,6 +267,7 @@ export class LiveAngularRef<T extends object> {
 
   private handleError(error: Error): void {
     if (this.destroyed) return;
+    this.manager.log('channel-error', { topic: this.channel.topic, message: error.message, name: error.name });
     this.errorSignal.set(error);
     this.statusSignal.set('error');
     this.rejectAll(error);
