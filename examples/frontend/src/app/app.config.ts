@@ -7,7 +7,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(AuthService).initialize()),
     provideLiveAngular({
       endpoint: '/live-angular',
-      logger: (message, details) => console.debug(`[LiveAngular] ${message}`, details ?? ''),
+      logger: (message, details) => console.info(`[LiveAngular] ${message}`, details ?? ''),
       params: () => ({
         _csrf_token: inject(AuthService).csrfToken() ?? '',
       }),
