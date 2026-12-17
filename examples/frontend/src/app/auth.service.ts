@@ -49,6 +49,13 @@ export class AuthService {
       await this.submit('/api/auth/logout', {}, false);
     } finally {
       this.user.set(null);
+      this.csrfToken.set(undefined);
+
+      try {
+        await this.initialize();
+      } catch {
+        // The user is logged out locally even when CSRF reinitialization fails.
+      }
     }
   }
 
