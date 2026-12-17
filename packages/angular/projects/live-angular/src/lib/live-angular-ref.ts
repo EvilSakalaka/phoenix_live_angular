@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   DestroyRef,
   Signal,
   computed,
@@ -121,6 +122,7 @@ export class LiveAngularRef<T extends object> {
     private readonly manager: LiveAngularConnectionManager,
     view: string,
     params: LiveAngularParams = {},
+    private readonly changeDetector?: ChangeDetectorRef,
   ) {
     const viewChannel = manager.createViewChannel(view, params);
     this.channel = viewChannel.channel;
@@ -180,7 +182,11 @@ export class LiveAngularRef<T extends object> {
     this.listenerRefs.push({ event: 'la:effect', ref: this.channel.on('la:effect', (payload) => this.manager.run(() => this.handleEffect(payload))) });
     const errorRef = this.channel.onError?.((reason) => this.manager.run(() => this.handleDisconnect(reason)));
     if (errorRef !== undefined) this.listenerRefs.push({ event: 'phx_error', ref: errorRef });
-    const closeRef = this.channel.onClose?.(() => this.manager.run(() => this.destroyed || this.statusSignal.set('closed')));
+    const closeRef = this.channel.onClose?.(() => this.manager.run(() => {
+      if (this.destroyed) return;
+      this.statusSignal.set('closed');
+      this.changeDetector?.markForCheck();
+    }));
     if (closeRef !== undefined) this.listenerRefs.push({ event: 'phx_close', ref: closeRef });
   }
 
@@ -194,6 +200,7 @@ export class LiveAngularRef<T extends object> {
     this.applySnapshot(payload);
     this.statusSignal.set('ready');
     this.errorSignal.set(undefined);
+    this.changeDetector?.markForCheck();
     this.manager.log('channel-join-ready', {
       topic: this.channel.topic,
       epoch: payload.epoch,
@@ -218,6 +225,7 @@ export class LiveAngularRef<T extends object> {
     this.epoch = snapshot.epoch;
     this.version = snapshot.version;
     this.stateSignal.set(snapshot.state as T);
+    this.changeDetector?.markForCheck();
   }
 
   private handleEffect(payload: unknown): void {
@@ -261,6 +269,7 @@ export class LiveAngularRef<T extends object> {
     if (this.destroyed) return;
     this.manager.log('channel-disconnected', { topic: this.channel.topic, reason });
     this.statusSignal.set('disconnected');
+    this.changeDetector?.markForCheck();
     this.rejectAll(new LiveAngularUnknownOutcomeError());
     if (reason instanceof Error) this.errorSignal.set(reason);
   }
@@ -270,6 +279,7 @@ export class LiveAngularRef<T extends object> {
     this.manager.log('channel-error', { topic: this.channel.topic, message: error.message, name: error.name });
     this.errorSignal.set(error);
     this.statusSignal.set('error');
+    this.changeDetector?.markForCheck();
     this.rejectAll(error);
   }
 }
